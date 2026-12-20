@@ -1,18 +1,17 @@
 # Testing
 
-> **Template — filled during bootstrap.**
-
 ## The contract
 - Every acceptance criterion maps to at least one test (criterion ↔ test map lives in the plan).
 - Tests assert **behavior**, not implementation details or mere status codes.
 - The whole suite runs inside `scripts/check` — one command, everywhere.
 
 ## Frameworks & layout
-<!-- Test framework(s), where tests live, naming pattern. -->
+.NET: xUnit in the backend test project. Web: Vitest + Testing Library in the web test tree. Name tests for observable behavior; exact paths are set by the walking-skeleton plan. PostgreSQL integration-test provisioning and runnable profiles are decided at that plan gate.
 
 ## What must be tested
-<!-- e.g. every business rule (BR-n), every boundary/forbidden dependency; the e2e journeys and
-     budget, if the project has e2e at all (Test layers). -->
+Cover every `docs/domain.md` BR, tenant authorization/isolation, concurrent reservation conflicts, API validation/error behavior, and the web states required by each spec. No browser E2E in the initial baseline; revisit only if a critical journey cannot be proven at lower layers.
+
+API/veritabanı entegrasyon testleri PostgreSQL ile çalışır. Yerel/CI veritabanı sağlama yöntemi ve her profilin çalışabilirliği walking-skeleton PLAN kapısında kararlaştırılır; `scripts/check.conf` adımını o karar aktive eder.
 
 ## Test layers
 1. **The cheapest test that proves the criterion.** Unit first, then component or integration
@@ -121,6 +120,15 @@ A screenshot proves a criterion only against the spec's "User experience": every
    exit code. The residue test measures processes and memory only; tests that pass on a clean state
    and fail on a used one are this rule failing, not the code (R-02, environment first).
 
+## Test-run scope gate
+Before a test suite or evaluation harness runs for a task, the human selects one scope:
+1. All tests and the relevant harnesses.
+2. Tests for changed parts and affected areas, plus a relevant focused harness when applicable.
+Do not assume a choice or expand it silently. If a required project gate needs broader coverage,
+explain the conflict and ask before running it. If no harness applies, say so. Report exactly what
+ran and what did not. This scope choice is separate from `--fast` versus full: the selected tests
+still follow the profile and evidence rules below.
+
 ## Two speeds, one contract
 1. `./scripts/check` is still the one way to ask "is this good?"; `--fast` is a speed of the
    contract, not a second contract.
@@ -128,9 +136,12 @@ A screenshot proves a criterion only against the spec's "User experience": every
    iteration → `--fast`. Segment exits, PROVE steps, recovery-ramp exits, the verify table and CI
    → `CHECK GREEN (full, …)`. `scripts/doctor` warns when a shipped spec, or in CI the pull
    or merge request description (GitHub's event, or `./scripts/ci --description <file>` on any host), shows `CHECK GREEN (fast, …)` and no `(full, …)`.
-3. Fast: compile and the quick tests (unit, lint). Full only: long integration suites, e2e, and
+3. Current greenfield baseline: `scripts/check.conf` contains only commented planned steps, so
+   `scripts/doctor` reports no active steps, `scripts/check` is a no-op, and residue is not measured.
+   The walking-skeleton PLAN gate chooses toolchain/service availability and activates the checks.
+   Once active, fast: compile and quick tests (unit, lint). Full only: long integration suites, e2e, and
    any single step over ~a minute — the minute is a per-step threshold, not a total for the fast
-   profile; fast has no fixed total. Bootstrap decides per stack and tags the steps `[fast]` in
+   profile; fast has no fixed total. Stack-specific steps are tagged `[fast]` in
    check.conf. When fast grows too long to iterate with, take steps out in this order: lint
    first, then formatting, then unit tests; compilation stays longest.
 4. **Split a test step by a selector, never by a list.** The fast step selects with a filter
@@ -178,5 +189,6 @@ clock, time zone, locale and random seeds are fixed; third-party services are re
 A test that measures or asserts while an animation runs is waiting on time, not on state — its
 result depends on the machine's speed. Turn motion off in both places the stack offers: the test
 tool's setting (e.g. a reduced-motion preference) and the app's own switch for test builds.
-Bootstrap records how this stack does it under "Frameworks & layout"; a decision that is not
-obvious gets an ADR.
+API tests use fixed clocks and explicit time-zone/locale fixtures; UI tests disable motion and
+replace external services with deterministic test doubles. A decision not obvious from the stack
+gets an ADR.

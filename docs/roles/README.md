@@ -4,6 +4,12 @@ Roles are bound to **responsibility, not technology**. The core principle they e
 *the mind that produces cannot audit itself.* Mechanically: **role = session.** You don't need a
 different tool — a second window/terminal (or a read-only subagent) is enough.
 
+## Proje rol dağılımı
+
+- Geliştirici / kod üreticisi: kullanıcının seçtiği Claude veya başka bir ajan. Onaylı spec ve planla çalışır; kendi değişikliğini incelemez.
+- İnceleyici ve QA: ayrı, yeni oturumdaki Codex. Dosyaları ve onaylı kontrolleri okuyabilir/çalıştırabilir; incelenen değişikliği asla düzenlemez.
+- Uygulama kodunu yalnız Geliştirici ajan yazar. Bu bootstrap kapsamında Codex'in düzenlediği proje belgeleri, uygulama kodu yazma yetkisi vermez.
+
 ## Assuming a role
 
 Start the session with one line:
