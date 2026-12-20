@@ -1,25 +1,29 @@
 # Architecture
 
-> **Template — filled during bootstrap.** Describe the architecture you *decided on*, not an
-> aspiration. Agents read this file before planning; vague answers here become vague code.
-
 ## System overview
-<!-- 3–6 sentences: what the system is, its architectural style (monolith / modular monolith /
-services / etc.), and the one-line reason for that choice (link the ADR). -->
+Bu çok kiracılı uygulama, düğün salonlarının rezervasyon, etkinlik ve ödeme kayıtlarını yönetir. .NET 10 LTS ve PostgreSQL 18 üzerinde API-first, katmanlı bir modüler monolit olarak kurulur; aynı API web istemcisini ve ilerideki masaüstü/mobil istemcileri destekler. Tek dağıtım birimi başlangıçta operasyonu sade tutar; katman sınırları istemci ve veri erişimini ayırır.
 
 ## Modules / components and ownership
-<!-- One row per module: single responsibility + the data it owns (conceptual, not table-level). -->
-
 | Module | Single responsibility | Owns |
 |---|---|---|
-| | | |
+| API | HTTP sözleşmeleri, kimlik doğrulama ve istek sınırı | Kaynak sahipliği yok |
+| Application | Kullanım senaryoları ve katmanlar arası orkestrasyon | Kaynak sahipliği yok |
+| Domain | İş kuralları ve invariants | İşletme, rezervasyon ve ödeme kavramları |
+| Tenancy & access | İşletme üyeliği ve yetki bağlamı | İşletme ve üyelik kavramları |
+| Booking & events | Salon/alan takvimi, etkinlik türü ve rezervasyon akışı | Talep ve rezervasyon kavramları |
+| Finance | Rezervasyona bağlı tahsilat kayıtları | Ödeme hareketleri |
+| Infrastructure | Kalıcılık ve dış sistem uyarlamaları | Domain sahipliği yok |
+| Web client | Türkçe arayüz; API tüketimi | İş verisi sahipliği yok |
 
 ## Communication rules
-<!-- When is a direct call allowed, when an event/message, when is it forbidden? -->
+API → Application → Domain yönünde çağrı yapılır; Application, Domain'i orkestre eder. Infrastructure, iç katmanların tanımladığı arayüzleri uygular ve API'nin composition root'unda bağlanır. Web istemcisi yalnız HTTP API ile konuşur. Domain, Infrastructure veya istemci ayrıntılarına bağımlı olmaz. Başlangıçta servisler arası mesajlaşma veya ayrı dağıtımlar yoktur.
 
 ## Forbidden dependencies (make them testable)
-<!-- Concrete prohibitions an architecture test could assert, e.g.
-"Module A never accesses Module B's internal types or storage — only its public interface." -->
+- Domain, ASP.NET Core, PostgreSQL ve Infrastructure paketlerine başvuramaz.
+- Application, API veya Web client katmanına başvuramaz.
+- API, veri erişimini doğrudan yapamaz; Application kullanım senaryolarını çağırır.
+- Web client, veritabanına veya sunucu katmanlarına doğrudan bağlanamaz; yalnız API sözleşmesini kullanır.
+- Kiracı bağlamı istemcinin serbestçe gönderdiği kimlikten yetkilendirilemez; API doğrulanmış üyelikten üretir.
 
 ## Deliberately out of scope
-<!-- Conscious non-goals for the current version. -->
+Müşteri portalı, masaüstü ve mobil uygulamalar, sanal POS/kart verisi, e-fatura ve muhasebe, stok/depo, ayrı mikroservisler.
