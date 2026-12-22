@@ -1,6 +1,6 @@
 # Spec 0002 — Walking skeleton: ilk çalışan uygulama iskeleti
 
-- Status: Approved
+- Status: In progress
 - Mode: strict
 - Plan: `specs/plans/0002-plan.md`
 - Self-critique: done
