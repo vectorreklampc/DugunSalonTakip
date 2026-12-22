@@ -6,12 +6,12 @@
 - The whole suite runs inside `scripts/check` — one command, everywhere.
 
 ## Frameworks & layout
-.NET: xUnit in the backend test project. Web: Vitest + Testing Library in the web test tree. Name tests for observable behavior; exact paths are set by the walking-skeleton plan. PostgreSQL integration-test provisioning and runnable profiles are decided at that plan gate.
+.NET: xUnit in the backend test project. Web: Vitest + Testing Library in the web test tree. Name tests for observable behavior. Backend tests live in `tests/backend/`, web tests in `src/web/tests/`. A backend test that needs PostgreSQL carries `[Trait("Category", "Postgres")]` and takes the database from `PostgresFixture`.
 
 ## What must be tested
 Cover every `docs/domain.md` BR, tenant authorization/isolation, concurrent reservation conflicts, API validation/error behavior, and the web states required by each spec. No browser E2E in the initial baseline; revisit only if a critical journey cannot be proven at lower layers.
 
-API/veritabanı entegrasyon testleri PostgreSQL ile çalışır. Yerel/CI veritabanı sağlama yöntemi ve her profilin çalışabilirliği walking-skeleton PLAN kapısında kararlaştırılır; `scripts/check.conf` adımını o karar aktive eder.
+API/veritabanı entegrasyon testleri PostgreSQL ile çalışır. Veritabanı yerelde ve CI'da aynı yolla sağlanır: `PostgresFixture` her koşuda `compose.yaml`'daki imajdan yeni bir Docker konteyneri açar, sonunda siler. Docker çalışmıyorsa `PostgreSQL tests` adımının önkoşulu kırmızıdır, adım atlanmaz; `--fast` Docker istemez.
 
 ## Test layers
 1. **The cheapest test that proves the criterion.** Unit first, then component or integration
@@ -136,10 +136,8 @@ still follow the profile and evidence rules below.
    iteration → `--fast`. Segment exits, PROVE steps, recovery-ramp exits, the verify table and CI
    → `CHECK GREEN (full, …)`. `scripts/doctor` warns when a shipped spec, or in CI the pull
    or merge request description (GitHub's event, or `./scripts/ci --description <file>` on any host), shows `CHECK GREEN (fast, …)` and no `(full, …)`.
-3. Current greenfield baseline: `scripts/check.conf` contains only commented planned steps, so
-   `scripts/doctor` reports no active steps, `scripts/check` is a no-op, and residue is not measured.
-   The walking-skeleton PLAN gate chooses toolchain/service availability and activates the checks.
-   Once active, fast: compile and quick tests (unit, lint). Full only: long integration suites, e2e, and
+3. Fast: compile and quick tests (backend build, API tests without PostgreSQL, web typecheck, web
+   tests). Full only: the web build, the PostgreSQL tests, later long integration suites, e2e, and
    any single step over ~a minute — the minute is a per-step threshold, not a total for the fast
    profile; fast has no fixed total. Stack-specific steps are tagged `[fast]` in
    check.conf. When fast grows too long to iterate with, take steps out in this order: lint
