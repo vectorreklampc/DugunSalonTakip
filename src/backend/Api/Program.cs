@@ -1,3 +1,3 @@
-var app = WebApplication.CreateBuilder(args).Build();
+using DugunSalonTakip.Api;
 
-await app.RunAsync();
+await ApiHost.Create(args).RunAsync();
