@@ -14,3 +14,8 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: <the reviewer's action> — Deferred by: <name, or auto>, <YYYY-MM-DD>, <why>
   A decision deferred at bootstrap (its REPORT) uses Source: bootstrap <YYYY-MM-DD>.
 -->
+
+- **B-1** — Greenfield'de (`check.conf` adımsız) `scripts/check` hiç `CHECK GREEN (full, …)` yazmadığından `scripts/status` In progress spec'i BUILD'den ilerletemiyor; aşama BUILD göründüğü için `scripts/gate` de `triage --review`, `triage --verify` ve `ship`'i reddeder, bu kayıtlar elle yazılır — Source: spec 0001, build ve VERIFY round 1 L-1, round 2 I-1 (`scripts/status:505`, `scripts/check:153`, `scripts/gate:432`, `scripts/gate:470`) — Severity: Low
+  — Recommendation: walking-skeleton PLAN'ı check adımlarını devreye alınca kendiliğinden kapanır; ya da status/check greenfield no-op'u tanısın (upstream ANEW) — Deferred by: Adil Uçarmak, 2026-12-22, 0001 kod içermiyor; kanıt `ci` yeşili
+- **B-2** — `.claude/hooks/protect-shipped.sh` çalıştırılabilir değil (mode 100644); `.claude/settings.json` onu doğrudan komut olarak çağırdığından shipped spec koruması Linux/macOS'ta büyük olasılıkla çalışmaz (denenmedi), CI doctor `hook not executable` WARN'ı veriyor — Source: spec 0001, VERIFY round 2 L-1 (`.claude/settings.json:18`) — Severity: Low
+  — Recommendation: `git update-index --chmod=+x .claude/hooks/protect-shipped.sh`; şablondaki kopya (`adapters/claude-code/`) zaten 100755 — Deferred by: auto, 2026-12-22, `03a36ba` ile gelmiş, 0001'den bağımsız; 0001'in PB-4'ü `.claude/`'a dokunmayı yasaklıyor
