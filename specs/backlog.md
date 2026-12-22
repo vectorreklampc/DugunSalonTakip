@@ -14,3 +14,6 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: <the reviewer's action> — Deferred by: <name, or auto>, <YYYY-MM-DD>, <why>
   A decision deferred at bootstrap (its REPORT) uses Source: bootstrap <YYYY-MM-DD>.
 -->
+
+- **B-1** — Greenfield'de (`check.conf` adımsız) `scripts/check` hiç `CHECK GREEN (full, …)` yazmadığından `scripts/status` In progress spec'i BUILD'den ilerletemiyor — Source: spec 0001, build (`scripts/status:505`, `scripts/check:153`) — Severity: Low
+  — Recommendation: walking-skeleton PLAN'ı check adımlarını devreye alınca kendiliğinden kapanır; ya da status/check greenfield no-op'u tanısın (upstream ANEW) — Deferred by: Adil Uçarmak, 2026-12-22, 0001 kod içermiyor; kanıt `ci` yeşili
