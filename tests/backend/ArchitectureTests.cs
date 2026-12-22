@@ -14,7 +14,7 @@ public class ArchitectureTests
 
     private static readonly string[] Web = ["Microsoft.AspNetCore"];
 
-    private static readonly string RepositoryRoot = FindRepositoryRoot();
+    internal static readonly string RepositoryRoot = FindRepositoryRoot();
 
     [Fact]
     public void Domain_references_no_web_database_or_infrastructure_package()

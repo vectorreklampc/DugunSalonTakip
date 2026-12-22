@@ -1,0 +1,20 @@
+# Local development database only. The backend tests start their own container from the same image.
+services:
+  database:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: dugunsalontakip
+      # No password: the port is open to this machine only, and there is no business data yet.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "dugunsalontakip"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  database:
