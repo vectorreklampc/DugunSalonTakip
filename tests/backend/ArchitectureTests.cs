@@ -50,6 +50,29 @@ public class ArchitectureTests
         Assert.DoesNotContain(RestoredProject.Read("Api").DirectPackages, name => IsAny(name, DataAccess));
     }
 
+    [Fact]
+    public void Operator_reaches_data_only_through_application_use_cases()
+    {
+        var types = TypesUsedBy("Operator");
+
+        Assert.NotEmpty(types);
+        Assert.DoesNotContain(types, type => IsAny(type.Assembly, DataAccess) || IsAny(type.Namespace, DataAccess));
+        Assert.DoesNotContain(types, type =>
+            type.Assembly == "DugunSalonTakip.Infrastructure" && type.Name != "InfrastructureServices");
+        Assert.DoesNotContain(RestoredProject.Read("Operator").DirectPackages, name => IsAny(name, DataAccess));
+    }
+
+    [Fact]
+    public void Api_cannot_reach_account_administration()
+    {
+        string[] administration = ["AdministrationServices", "CreateUser", "ResetPassword", "MigrateDatabase"];
+
+        // The operator's tool uses them all, so the names above are the real ones.
+        Assert.Empty(administration.Except(TypesUsedBy("Operator").Select(type => type.Name)));
+        Assert.Empty(administration.Intersect(TypesUsedBy("Api").Select(type => type.Name)));
+        Assert.DoesNotContain("DugunSalonTakip.Operator", RestoredProject.Read("Api").Projects);
+    }
+
     private static bool IsAny(string name, string[] families) => families.Any(family =>
         name.Equals(family, StringComparison.OrdinalIgnoreCase)
         || name.StartsWith(family + ".", StringComparison.OrdinalIgnoreCase));
@@ -70,9 +93,11 @@ public class ArchitectureTests
                 || Path.IsPathRooted(value))];
     }
 
-    private static UsedType[] TypesUsedByApi()
+    private static UsedType[] TypesUsedByApi() => TypesUsedBy("Api");
+
+    private static UsedType[] TypesUsedBy(string project)
     {
-        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "DugunSalonTakip.Api.dll"));
+        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, $"DugunSalonTakip.{project}.dll"));
         using var image = new PEReader(stream);
         var metadata = image.GetMetadataReader();
 

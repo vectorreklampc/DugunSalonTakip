@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
+using Npgsql;
 using Xunit;
 
 namespace DugunSalonTakip.Tests;
@@ -33,6 +34,16 @@ public sealed partial class PostgresFixture : IAsyncLifetime
         }
     }
 
+    /// <summary>A new, empty database in the container; the answer is its connection string.</summary>
+    public async Task<string> CreateDatabaseAsync()
+    {
+        var name = $"test_{Guid.NewGuid():N}";
+        await using var server = NpgsqlDataSource.Create(ConnectionString("postgres"));
+        await using var create = server.CreateCommand($"CREATE DATABASE {name}");
+        await create.ExecuteNonQueryAsync();
+        return ConnectionString(name);
+    }
+
     public async ValueTask DisposeAsync()
     {
         if (_container is { } container)
@@ -41,6 +52,9 @@ public sealed partial class PostgresFixture : IAsyncLifetime
             await DockerAsync("rm", "--force", "--volumes", container);
         }
     }
+
+    private string ConnectionString(string database) =>
+        $"Host=127.0.0.1;Port={Port};Database={database};Username=postgres";
 
     /// <summary>The setup server of the image listens on no TCP port, so an answer over TCP is the final one.</summary>
     private static async Task WaitUntilReadyAsync(string container)

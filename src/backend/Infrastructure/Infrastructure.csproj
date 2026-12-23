@@ -3,6 +3,9 @@
     <InternalsVisibleTo Include="DugunSalonTakip.Tests" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Schema/*.sql" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <!-- "compile" keeps the driver's API from flowing to the API project through the project reference. -->
     <PackageReference Include="Npgsql" PrivateAssets="compile;contentfiles;analyzers;build" />
