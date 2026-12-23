@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <InternalsVisibleTo Include="DugunSalonTakip.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <!-- "compile" keeps the driver's API from flowing to the API project through the project reference. -->
     <PackageReference Include="Npgsql" PrivateAssets="compile;contentfiles;analyzers;build" />

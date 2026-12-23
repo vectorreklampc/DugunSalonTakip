@@ -1,2 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="Accounts/common-passwords.txt" LogicalName="common-passwords.txt" />
+  </ItemGroup>
 </Project>
