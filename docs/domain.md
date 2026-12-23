@@ -5,6 +5,10 @@
 | Term | Meaning | Notes / not to be confused with |
 |---|---|---|
 | İşletme / kiracı | Sistemde birbirinden yalıtılmış bir salon işletmesi hesabı | Kullanıcı değil; bir kullanıcı uygun yetkiyle işletmeye üye olabilir |
+| Kullanıcı | Sisteme kendi e-postası ve parolasıyla giren kişi | İşletme değil; üyelik ve rol ayrı kavramlardır. E-postası tek yazımla tutulur |
+| Sistem işletmecisi | Uygulamayı işleten kişi; hesap açar ve parola sıfırlar | İşletmenin yöneticisi değil; uygulama ekranında yeri yoktur, komut satırı aracını kullanır |
+| Geçici parola | Sistem işletmecisinin verdiği ilk veya sıfırlanmış parola | Yalnız yeni parola belirlemeye ve çıkışa yarar |
+| Oturum | Bir tarayıcıda girişten çıkışa kadar süren tanınma | Son işlemden 8 saat, girişten 7 gün sonra kendiliğinden biter |
 | Salon / alan | Rezervasyon yapılabilen fiziksel mekân veya bölüm | Çakışma salon/alan ve zaman aralığı bağlamında değerlendirilir |
 | Etkinlik türü | Rezervasyonun sınıfı | Düğün, nişan, kına, sünnet veya işletmenin tanımladığı tür |
 | Opsiyon | Belirli süre için geçici tarih tutma | Süre işletme ayarıdır; süre dolunca otomatik iptal edilir ve alan serbest kalır |

@@ -11,7 +11,7 @@
 ## What must be tested
 Cover every `docs/domain.md` BR, tenant authorization/isolation, concurrent reservation conflicts, API validation/error behavior, and the web states required by each spec. No browser E2E in the initial baseline; revisit only if a critical journey cannot be proven at lower layers.
 
-API/veritabanı entegrasyon testleri PostgreSQL ile çalışır. Veritabanı yerelde ve CI'da aynı yolla sağlanır: `PostgresFixture` her koşuda `compose.yaml`'daki imajdan yeni bir Docker konteyneri açar, sonunda siler. Docker çalışmıyorsa `PostgreSQL tests` adımının önkoşulu kırmızıdır, adım atlanmaz; `--fast` Docker istemez.
+API/veritabanı entegrasyon testleri PostgreSQL ile çalışır. Veritabanı yerelde ve CI'da aynı yolla sağlanır: `PostgresFixture` her koşuda `compose.yaml`'daki imajdan yeni bir Docker konteyneri açar, sonunda siler. Docker çalışmıyorsa `PostgreSQL tests` adımının önkoşulu kırmızıdır, adım atlanmaz; `--fast` Docker istemez. Veri yazan her test, `PostgresFixture.CreateDatabaseAsync` ile kendi boş veritabanını alır; testler birbirinin satırını görmez. Zaman, testin ilerlettiği `ManualClock`'tan gelir.
 
 ## Test layers
 1. **The cheapest test that proves the criterion.** Unit first, then component or integration

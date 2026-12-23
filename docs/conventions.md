@@ -27,11 +27,12 @@ Money uses exact decimal values and an explicit currency code, never binary floa
 - An in-memory availability check alone races under concurrent bookings — enforce the invariant atomically at the server/data boundary and test concurrent requests.
 - UTC conversion can shift a venue's intended local event time — retain the venue time-zone context and test boundaries.
 - Floating-point money can round — use decimal arithmetic and explicit currency.
+- Turkish `İ` and `ı` do not lower-case to `i` (`ToLowerInvariant`, SQL `lower`), so one email gets two spellings — compare emails only through Domain's `EmailAddress`.
 - PostgreSQL 18 images keep their data under `/var/lib/postgresql/18/docker` — mount the volume at `/var/lib/postgresql`, not at the older `/var/lib/postgresql/data`.
 
 ## Enforced by tooling
 `scripts/check` turns red on:
 - **Compiler and analyzers** — nullable warnings and the .NET `latest-recommended` analyzers are errors (`Directory.Build.props`); TypeScript runs in `strict` mode. NuGet security advisories (NU1901–NU1904) stay warnings.
 - **Exact versions** — `Directory.Packages.props`, `packages.lock.json` and `package-lock.json`; CI restores in locked mode.
-- **Forbidden dependencies** (`docs/architecture.md`, the first four) — `tests/backend/ArchitectureTests.cs` and `src/web/tests/architecture.test.ts`. The fifth, tenant context, is enforced with the sign-in and membership spec.
+- **Forbidden dependencies** (`docs/architecture.md`, the first four) — `tests/backend/ArchitectureTests.cs` and `src/web/tests/architecture.test.ts`. The third covers the operator's tool too, and keeps account administration out of the API. The fifth, tenant context, is enforced with the membership spec.
 - **Default-deny access** — `tests/backend/AccessTests.cs`.
