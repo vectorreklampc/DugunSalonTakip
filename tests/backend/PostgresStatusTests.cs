@@ -34,6 +34,20 @@ public class PostgresStatusTests(PostgresFixture postgres) : IClassFixture<Postg
     }
 
     [Fact]
+    public async Task Reports_operational_when_postgres_dropped_and_returned_between_checks()
+    {
+        using var gate = TcpGate.To(postgres.Port);
+        await using var api = await ApiFixture.StartAsync(gate.Port);
+
+        Assert.Equal(Operational, await api.Client.GetStringAsync("/api/system-status", Cancelled));
+
+        // No check runs while the database is away, so nothing has met the cut connection yet.
+        gate.Close();
+        gate.Open();
+        Assert.Equal(Operational, await api.Client.GetStringAsync("/api/system-status", Cancelled));
+    }
+
+    [Fact]
     public async Task Operational_answer_reveals_nothing_but_the_status()
     {
         await using var api = await ApiFixture.StartAsync(postgres.Port);
