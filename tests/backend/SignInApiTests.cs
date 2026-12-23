@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using DugunSalonTakip.Application.Ports;
@@ -188,14 +189,19 @@ public class SignInApiTests(PostgresFixture postgres) : IClassFixture<PostgresFi
     [InlineData("application/json", """{"email":"ayse.yilmaz@salon.example","password":""}""")]
     [InlineData("application/json", """{"email":" ","password":"yanlis parola 1"}""")]
     [InlineData("application/json", """{"email":"ayse.yilmaz@salon.example","password":"\ud800"}""")]
+    [InlineData("application/json", """{"email":"ayse.yilmaz@salon.example","password":"yanlis parola \ufffe"}""")]
     [InlineData("application/json", """{"email":"ayse.yilmaz@salon.example","password":7}""")]
     [InlineData("application/json", """{"email":"ayse""")]
+    [InlineData("application/json; charset=yok", """{"email":"ayse.yilmaz@salon.example","password":"yanlis parola 1"}""")]
     [InlineData("text/plain", """{"email":"ayse.yilmaz@salon.example","password":"yanlis parola 1"}""")]
     public async Task Broken_request_is_refused_and_not_counted(string type, string body)
     {
         await using var accounts = await StartWithUserAsync(postgres);
+        var content = new StringContent(body, Encoding.UTF8);
+        content.Headers.ContentType = MediaTypeHeaderValue.Parse(type);
+        content.Headers.ContentType.CharSet ??= "utf-8";
 
-        var answer = await accounts.NewBrowser().PostAsync("/api/sign-in", new StringContent(body, Encoding.UTF8, type));
+        var answer = await accounts.NewBrowser().PostAsync("/api/sign-in", content);
 
         Assert.Equal((400, """{"error":"invalidRequest"}"""), (answer.Status, answer.Body));
         Assert.Empty(await accounts.RowsAsync("SELECT email_hash FROM sign_in_attempt"));

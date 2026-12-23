@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DugunSalonTakip.Application.Accounts;
+using DugunSalonTakip.Domain.Accounts;
 using Microsoft.AspNetCore.Http.Features;
 
 namespace DugunSalonTakip.Api;
@@ -25,7 +26,7 @@ internal static class AccountEndpoints
     private static async Task<IResult> SignInAsync(SignIn signIn, HttpContext context)
     {
         if (await ReadAsync<SignInBody>(context) is not { Email: { } email, Password: { Length: > 0 } password }
-            || string.IsNullOrWhiteSpace(email))
+            || string.IsNullOrWhiteSpace(email) || !PasswordRule.IsReadable(password))
         {
             return Refuse(StatusCodes.Status400BadRequest, "invalidRequest");
         }
@@ -45,7 +46,8 @@ internal static class AccountEndpoints
 
     private static async Task<IResult> SetPasswordAsync(SetPassword setPassword, HttpContext context)
     {
-        if (await ReadAsync<NewPasswordBody>(context) is not { NewPassword: { } newPassword })
+        if (await ReadAsync<NewPasswordBody>(context) is not { NewPassword: { } newPassword }
+            || !PasswordRule.IsReadable(newPassword))
         {
             return Refuse(StatusCodes.Status400BadRequest, "invalidRequest");
         }
@@ -81,7 +83,8 @@ internal static class AccountEndpoints
                 ? await context.Request.ReadFromJsonAsync<T>(context.RequestAborted)
                 : null;
         }
-        catch (Exception error) when (error is JsonException or BadHttpRequestException)
+        // InvalidOperationException: the charset of the body is unknown.
+        catch (Exception error) when (error is JsonException or BadHttpRequestException or InvalidOperationException)
         {
             return null;
         }

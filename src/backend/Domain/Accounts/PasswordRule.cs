@@ -29,6 +29,20 @@ public static class PasswordRule
         return CommonPasswords.Contains(normalized) ? PasswordProblem.Common : null;
     }
 
+    /// <summary>False for text that is broken Unicode; the other members throw on it.</summary>
+    public static bool IsReadable(string password)
+    {
+        try
+        {
+            Normalize(password);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>One form for the same letters, however the keyboard composes them.</summary>
     public static string Normalize(string password) => password.Normalize(NormalizationForm.FormC);
 

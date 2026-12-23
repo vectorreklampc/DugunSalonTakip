@@ -57,6 +57,8 @@ public class NewPasswordApiTests(PostgresFixture postgres) : IClassFixture<Postg
         Assert.Equal((400, """{"error":"length"}"""), (tooLong.Status, tooLong.Body));
         var missing = await browser.PostAsync("/api/password", JsonContent.Create(new { password }));
         Assert.Equal((400, """{"error":"invalidRequest"}"""), (missing.Status, missing.Body));
+        var unreadable = await browser.SetPasswordAsync("kendi parolam \ufffe");
+        Assert.Equal((400, """{"error":"invalidRequest"}"""), (unreadable.Status, unreadable.Body));
 
         Assert.Equal(403, (await browser.SessionAsync()).Status);
     }

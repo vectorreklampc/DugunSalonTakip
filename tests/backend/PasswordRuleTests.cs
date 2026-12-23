@@ -34,6 +34,12 @@ public class PasswordRuleTests
     [InlineData("907134628051")]
     public void Demands_no_kind_of_character(string password) => Assert.Null(PasswordRule.Check(password));
 
+    [Theory]
+    [InlineData("kendi parolam ş🎉", true)]
+    [InlineData("kendi parolam \ufffe", false)]
+    public void Text_without_a_normal_form_is_not_readable(string password, bool expected) =>
+        Assert.Equal(expected, PasswordRule.IsReadable(password));
+
     [Fact]
     public void Licence_text_of_the_list_is_not_a_password() =>
         Assert.Null(PasswordRule.Check("# Copyright (c) 2018 Daniel Miessler"));
