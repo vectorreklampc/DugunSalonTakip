@@ -44,6 +44,36 @@ public sealed class AccessTests : IAsyncLifetime
         Assert.Equal(await AnswerAsync(method, "/api/no-such-address"), wrongMethod);
     }
 
+    [Theory]
+    [InlineData("GET", "/api/session")]
+    [InlineData("POST", "/api/password")]
+    [InlineData("POST", "/api/sign-out")]
+    [InlineData("GET", "/api/sign-in")]
+    public async Task Endpoints_that_need_a_session_are_denied_like_an_unknown_address(string method, string address)
+    {
+        var denied = await AnswerAsync(method, address);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, denied.Status);
+        Assert.Equal(await AnswerAsync(method, "/api/no-such-address"), denied);
+    }
+
+    // Exact on purpose: opening an account or resetting someone's password must never appear here.
+    [Fact]
+    public async Task Api_offers_only_the_known_operations()
+    {
+        await using var api = await ApiFixture.StartAsync(_database.Port);
+
+        Assert.Equal(
+            [
+                "GET /api/session",
+                "GET /api/system-status",
+                "POST /api/password",
+                "POST /api/sign-in",
+                "POST /api/sign-out",
+            ],
+            api.Operations);
+    }
+
     private async Task<Answer> AnswerAsync(string method, string address)
     {
         using var request = new HttpRequestMessage(new HttpMethod(method), address);

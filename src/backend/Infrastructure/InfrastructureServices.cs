@@ -15,5 +15,7 @@ public static class InfrastructureServices
             .AddSingleton(_ => NpgsqlDataSource.Create(connectionString))
             .AddSingleton<ISchemaMigrator, SchemaMigrator>()
             .AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>()
-            .AddSingleton<IAccountStore, AccountStore>();
+            .AddSingleton<IAccountStore, AccountStore>()
+            .AddSingleton<ISessionStore, SessionStore>()
+            .AddSingleton<ISignInAttempts, SignInAttempts>();
 }

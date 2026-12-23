@@ -72,4 +72,55 @@ internal sealed class AccountStore(NpgsqlDataSource database) : IAccountStore
         await transaction.CommitAsync(cancellationToken);
         return true;
     }
+
+    public Task<Credentials?> FindAsync(EmailAddress email, CancellationToken cancellationToken) =>
+        FindAsync("email = @key", email.Value, cancellationToken);
+
+    public Task<Credentials?> FindAsync(Guid userId, CancellationToken cancellationToken) =>
+        FindAsync("id = @key", userId, cancellationToken);
+
+    public async Task<bool> ReplaceTemporaryPasswordAsync(
+        Credentials verified, string passwordHash, string keptToken, CancellationToken cancellationToken)
+    {
+        await using var connection = await database.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var update = new NpgsqlCommand(
+            """
+            UPDATE app_user SET password_hash = @passwordHash, password_is_temporary = false
+            WHERE id = @userId AND password_hash = @verifiedHash AND password_is_temporary
+            """,
+            connection)
+        {
+            Parameters =
+            {
+                new("passwordHash", passwordHash),
+                new("userId", verified.UserId),
+                new("verifiedHash", verified.PasswordHash),
+            },
+        };
+        if (await update.ExecuteNonQueryAsync(cancellationToken) == 0)
+        {
+            return false;
+        }
+
+        await using var endOthers = new NpgsqlCommand(
+            "DELETE FROM user_session WHERE user_id = @userId AND token_hash <> @keptHash", connection)
+        {
+            Parameters = { new("userId", verified.UserId), new("keptHash", SessionStore.KeyOf(keptToken)) },
+        };
+        await endOthers.ExecuteNonQueryAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return true;
+    }
+
+    private async Task<Credentials?> FindAsync(string condition, object key, CancellationToken cancellationToken)
+    {
+        await using var command = database.CreateCommand(
+            $"SELECT id, password_hash, password_is_temporary FROM app_user WHERE {condition}");
+        command.Parameters.AddWithValue("key", key);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        return await reader.ReadAsync(cancellationToken)
+            ? new Credentials(reader.GetGuid(0), reader.GetString(1), reader.GetBoolean(2))
+            : null;
+    }
 }

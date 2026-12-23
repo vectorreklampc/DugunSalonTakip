@@ -9,9 +9,24 @@ namespace DugunSalonTakip.Application;
 public static class ApplicationServices
 {
     public static IServiceCollection AddApplication(this IServiceCollection services) =>
-        services.AddSingleton(provider => new GetSystemStatus(
-            provider.GetRequiredService<IDatabaseProbe>(),
-            provider.GetRequiredService<ILogger<GetSystemStatus>>()));
+        services
+            .AddSingleton(provider => new GetSystemStatus(
+                provider.GetRequiredService<IDatabaseProbe>(),
+                provider.GetRequiredService<ILogger<GetSystemStatus>>()))
+            .AddSingleton(provider => new SignIn(
+                provider.GetRequiredService<IAccountStore>(),
+                provider.GetRequiredService<ISessionStore>(),
+                provider.GetRequiredService<ISignInAttempts>(),
+                provider.GetRequiredService<IPasswordHasher>(),
+                provider.GetRequiredService<TimeProvider>(),
+                provider.GetRequiredService<ILogger<SignIn>>()))
+            .AddSingleton(provider => new ResumeSession(
+                provider.GetRequiredService<ISessionStore>(),
+                provider.GetRequiredService<TimeProvider>()))
+            .AddSingleton(provider => new SetPassword(
+                provider.GetRequiredService<IAccountStore>(),
+                provider.GetRequiredService<IPasswordHasher>()))
+            .AddSingleton(provider => new SignOut(provider.GetRequiredService<ISessionStore>()));
 }
 
 /// <summary>The use cases of the system operator. The API must not add them (ArchitectureTests).</summary>

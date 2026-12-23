@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.Authorization.Policy;
 namespace DugunSalonTakip.Api;
 
 /// <summary>
-/// Denies with a bare 401. The default handler needs an authentication scheme, and there is none yet.
+/// Denies without a reason: a bare 401 without a session, the same for an unknown address, and a bare 403 with one. Only
+/// a user who must first replace a temporary password is told so.
 /// </summary>
 internal sealed class DenyResultHandler : IAuthorizationMiddlewareResultHandler
 {
@@ -16,7 +17,16 @@ internal sealed class DenyResultHandler : IAuthorizationMiddlewareResultHandler
             return next(context);
         }
 
-        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        return Task.CompletedTask;
+        if (!authorizeResult.Forbidden)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        context.Response.Headers.CacheControl = "no-store";
+        return context.User.HasClaim(AccessPolicies.PasswordClaim, AccessPolicies.Temporary)
+            ? context.Response.WriteAsJsonAsync(new ErrorBody("passwordChangeRequired"), context.RequestAborted)
+            : Task.CompletedTask;
     }
 }

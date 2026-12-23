@@ -1,3 +1,5 @@
+using DugunSalonTakip.Application.Ports;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static DugunSalonTakip.Tests.AccountFixture;
 
@@ -16,6 +18,61 @@ public class OperatorTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         await accounts.CreateUserAsync(email: "  AYSE.Yilmaz@Salon.example ", name: "  Ayşe Yılmaz ");
 
         Assert.Equal([$"{Email}|{FullName}|True"], await accounts.RowsAsync(Users));
+    }
+
+    [Fact]
+    public async Task Created_user_signs_in_with_the_given_password()
+    {
+        await using var accounts = await StartAsync(postgres);
+        await accounts.StartApiAsync();
+        await accounts.CreateUserAsync();
+
+        var answer = await accounts.NewBrowser().SignInAsync(TemporaryPassword);
+
+        Assert.Equal((200, """{"passwordChangeRequired":true}"""), (answer.Status, answer.Body));
+    }
+
+    [Fact]
+    public async Task Reset_ends_sessions_lifts_the_hold_and_makes_the_password_temporary()
+    {
+        const string resetPassword = "sifirlanan parola";
+        await using var accounts = await StartWithUserAsync(postgres);
+        await accounts.CreateUserWithOwnPasswordAsync("mehmet@salon.example");
+        var stranger = await accounts.NewSignedInBrowserAsync(email: "mehmet@salon.example");
+        var open = await accounts.NewSignedInBrowserAsync();
+        var alsoOpen = await accounts.NewSignedInBrowserAsync();
+        for (var failure = 0; failure < 5; failure++)
+        {
+            await accounts.NewBrowser().SignInAsync(WrongPassword);
+        }
+
+        Assert.Equal(429, (await accounts.NewBrowser().SignInAsync(OwnPassword)).Status);
+
+        await accounts.OperateAsync(resetPassword, "reset-password", "--email", Email);
+
+        Assert.Equal(401, (await open.SessionAsync()).Status);
+        Assert.Equal(401, (await alsoOpen.SessionAsync()).Status);
+        Assert.Equal(200, (await stranger.SessionAsync()).Status);
+        Assert.Equal(401, (await accounts.NewBrowser().SignInAsync(OwnPassword)).Status);
+        var browser = accounts.NewBrowser();
+        Assert.Equal("""{"passwordChangeRequired":true}""", (await browser.SignInAsync(resetPassword)).Body);
+        Assert.Equal(403, (await browser.SessionAsync()).Status);
+    }
+
+    [Fact]
+    public async Task Sign_in_verified_before_a_reset_opens_no_session()
+    {
+        var hasher = new PausingHasher();
+        await using var accounts = await StartWithUserAsync(
+            postgres, services => services.AddSingleton<IPasswordHasher>(hasher));
+
+        var answer = await hasher.PauseAsync(
+            () => accounts.NewBrowser().SignInAsync(OwnPassword),
+            () => accounts.OperateAsync("sifirlanan parola", "reset-password", "--email", Email));
+
+        Assert.Equal((401, """{"error":"invalidCredentials"}"""), (answer.Status, answer.Body));
+        Assert.Null(answer.SetCookie);
+        Assert.Empty(await accounts.RowsAsync("SELECT user_id FROM user_session"));
     }
 
     [Theory]
