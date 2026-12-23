@@ -29,6 +29,7 @@ Money uses exact decimal values and an explicit currency code, never binary floa
 - Floating-point money can round — use decimal arithmetic and explicit currency.
 - Turkish `İ` and `ı` do not lower-case to `i` (`ToLowerInvariant`, SQL `lower`), so one email gets two spellings — compare emails only through Domain's `EmailAddress`.
 - PostgreSQL 18 images keep their data under `/var/lib/postgresql/18/docker` — mount the volume at `/var/lib/postgresql`, not at the older `/var/lib/postgresql/data`.
+- A request is authenticated before its body arrives, so the session may end in between — re-check the session inside the transaction that changes credentials.
 
 ## Enforced by tooling
 `scripts/check` turns red on:

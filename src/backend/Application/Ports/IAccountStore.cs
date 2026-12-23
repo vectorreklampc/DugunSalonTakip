@@ -24,7 +24,7 @@ internal interface IAccountStore
 
     /// <summary>
     /// Gives the user a password of their own and ends their sessions, except the one of the kept token. False when the
-    /// verified temporary password is no longer the current one.
+    /// verified temporary password is no longer the current one or the session of the kept token has ended.
     /// </summary>
     Task<bool> ReplaceTemporaryPasswordAsync(
         Credentials verified, string passwordHash, string keptToken, CancellationToken cancellationToken);

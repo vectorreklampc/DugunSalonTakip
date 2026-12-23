@@ -1,4 +1,7 @@
+using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text;
 using DugunSalonTakip.Application.Ports;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -127,5 +130,73 @@ public class NewPasswordApiTests(PostgresFixture postgres) : IClassFixture<Postg
         Assert.Equal(401, (await accounts.NewBrowser().SignInAsync(OwnPassword)).Status);
         Assert.Equal(
             """{"passwordChangeRequired":true}""", (await accounts.NewBrowser().SignInAsync(resetPassword)).Body);
+    }
+
+    [Fact]
+    public async Task New_password_whose_body_arrives_after_a_reset_changes_nothing()
+    {
+        const string resetPassword = "sifirlanan parola";
+        const string lastUse = "SELECT last_used_at FROM user_session";
+        await using var accounts = await StartAsync(postgres);
+        await accounts.StartApiAsync();
+        await accounts.CreateUserAsync();
+        var browser = await accounts.NewSignedInBrowserAsync(TemporaryPassword);
+        var signedInAt = await accounts.RowsAsync(lastUse);
+        accounts.Clock.Advance(TimeSpan.FromMinutes(1));
+        var rest = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var saving = browser.PostAsync(
+            "/api/password", new LateContent($$"""{"newPassword":"{{OwnPassword}}"}""", rest.Task));
+        try
+        {
+            // The use of the session is written when the request is authenticated.
+            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            while ((await accounts.RowsAsync(lastUse)).SequenceEqual(signedInAt))
+            {
+                await Task.Delay(20, limit.Token);
+            }
+
+            await accounts.OperateAsync(resetPassword, "reset-password", "--email", Email);
+        }
+        finally
+        {
+            rest.SetResult();
+        }
+
+        var saved = await saving;
+        Assert.Equal((403, ""), (saved.Status, saved.Body));
+        Assert.Equal(401, (await browser.SessionAsync()).Status);
+        Assert.Equal(401, (await accounts.NewBrowser().SignInAsync(OwnPassword)).Status);
+        Assert.Equal(
+            """{"passwordChangeRequired":true}""", (await accounts.NewBrowser().SignInAsync(resetPassword)).Body);
+    }
+
+    /// <summary>JSON that sends its first half at once and the other half when told.</summary>
+    private sealed class LateContent : HttpContent
+    {
+        private readonly byte[] _body;
+        private readonly Task _rest;
+
+        public LateContent(string json, Task rest)
+        {
+            _body = Encoding.UTF8.GetBytes(json);
+            _rest = rest;
+            Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        }
+
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context)
+        {
+            var half = _body.Length / 2;
+            await stream.WriteAsync(_body.AsMemory(0, half));
+            await stream.FlushAsync();
+            await _rest;
+            await stream.WriteAsync(_body.AsMemory(half));
+        }
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = _body.Length;
+            return true;
+        }
     }
 }

@@ -103,6 +103,17 @@ internal sealed class AccountStore(NpgsqlDataSource database) : IAccountStore
             return false;
         }
 
+        // The session was checked before the body of the request arrived; a reset may have ended it since.
+        await using var kept = new NpgsqlCommand(
+            "SELECT 1 FROM user_session WHERE user_id = @userId AND token_hash = @keptHash", connection)
+        {
+            Parameters = { new("userId", verified.UserId), new("keptHash", SessionStore.KeyOf(keptToken)) },
+        };
+        if (await kept.ExecuteScalarAsync(cancellationToken) is null)
+        {
+            return false;
+        }
+
         await using var endOthers = new NpgsqlCommand(
             "DELETE FROM user_session WHERE user_id = @userId AND token_hash <> @keptHash", connection)
         {
