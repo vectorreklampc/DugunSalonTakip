@@ -1,6 +1,6 @@
 # Spec 0002 — Walking skeleton: ilk çalışan uygulama iskeleti
 
-- Status: In progress
+- Status: Shipped
 - Mode: strict
 - Plan: `specs/plans/0002-plan.md`
 - Self-critique: done
@@ -47,29 +47,29 @@ Geliştirme ekibi, ilk iş özelliğinden (salon, rezervasyon, ödeme) önce uç
 - Kapsam dışı: iş verisi ve iş kuralları (BR-1…BR-7), giriş, üyelik ve kiracı yönetimi, canlı ortama kurulum, HTTPS, yedekleme, girişsiz durum bilgisi için istek sınırlama (canlı ortam spec'inde ele alınır), otomatik yenileme, tarayıcı E2E testleri, B-2.
 
 ## Acceptance criteria
-- [ ] AC-1 — Temiz bir kopyada `README.md` adımlarıyla başlatılan uygulamada (web, sunucu ve veritabanı çalışırken) sayfa açıldığında kullanıcı başka bir işlem yapmadan "Sistem çalışıyor" görür; sonuç gerçek PostgreSQL'den alınan yanıta dayanır.
-- [ ] AC-2 — Kontrol sonuçlanana kadar "Kontrol ediliyor…" görünür; bu sırada hiçbir sonuç metni ve "Tekrar dene" görünmez.
-- [ ] AC-3 — Sunucu çalışır ama veritabanına ulaşılamazken veya veritabanı 3 saniye içinde yanıt vermezken kullanıcı en geç 5 saniyede "Veritabanına ulaşılamıyor" ve "Tekrar dene" görür.
-- [ ] AC-4 — Sunucuya bağlanılamadığında, sunucu 5 saniye içinde yanıt vermediğinde veya beklenmeyen ya da bozuk yanıt verdiğinde kullanıcı "Sunucuya ulaşılamıyor" ve "Tekrar dene" görür.
-- [ ] AC-5 — Hata giderildikten sonra "Tekrar dene"ye basılınca önce "Kontrol ediliyor…", sonra "Sistem çalışıyor" görünür; düğmeye basılmadan yeni kontrol başlamaz.
-- [ ] AC-6 — Girişsiz alınan durum yanıtı, sistem çalışırken ve veritabanına ulaşılamazken sürüm, sunucu adı, bağlantı bilgisi veya hata metni içermez.
-- [ ] AC-7 — Durum bilgisi dışında sunucuya gelen girişsiz istek reddedilir; erişim kuralı belirtilmeden eklenen yeni bir işlem de reddedilir ve ret yanıtı var olmayan bir adresinkiyle aynıdır.
-- [ ] AC-8 — Sayfa dört durumda da "Accessibility" maddelerinin tamamını karşılar ve 360 px genişlikte yatay kaydırma gerektirmez.
-- [ ] AC-9 — `./scripts/check` aynı commit için geliştiricinin Windows makinesinde ve CI'da `CHECK GREEN (full, …)` yazar; çalışan adımlar Requirement 5'teki denetimlerin tamamını kapsar.
-- [ ] AC-10 — Şunların her biri tek başına `./scripts/check`'i kırmızı yapar: backend derleme hatası, başarısız API testi, web tip hatası, başarısız web testi, web derleme hatası, denetlenen dört yasak bağımlılıktan herhangi birinin ihlali, PostgreSQL'in bulunmaması.
+- [x] AC-1 — Temiz bir kopyada `README.md` adımlarıyla başlatılan uygulamada (web, sunucu ve veritabanı çalışırken) sayfa açıldığında kullanıcı başka bir işlem yapmadan "Sistem çalışıyor" görür; sonuç gerçek PostgreSQL'den alınan yanıta dayanır.
+- [x] AC-2 — Kontrol sonuçlanana kadar "Kontrol ediliyor…" görünür; bu sırada hiçbir sonuç metni ve "Tekrar dene" görünmez.
+- [x] AC-3 — Sunucu çalışır ama veritabanına ulaşılamazken veya veritabanı 3 saniye içinde yanıt vermezken kullanıcı en geç 5 saniyede "Veritabanına ulaşılamıyor" ve "Tekrar dene" görür.
+- [x] AC-4 — Sunucuya bağlanılamadığında, sunucu 5 saniye içinde yanıt vermediğinde veya beklenmeyen ya da bozuk yanıt verdiğinde kullanıcı "Sunucuya ulaşılamıyor" ve "Tekrar dene" görür.
+- [x] AC-5 — Hata giderildikten sonra "Tekrar dene"ye basılınca önce "Kontrol ediliyor…", sonra "Sistem çalışıyor" görünür; düğmeye basılmadan yeni kontrol başlamaz.
+- [x] AC-6 — Girişsiz alınan durum yanıtı, sistem çalışırken ve veritabanına ulaşılamazken sürüm, sunucu adı, bağlantı bilgisi veya hata metni içermez.
+- [x] AC-7 — Durum bilgisi dışında sunucuya gelen girişsiz istek reddedilir; erişim kuralı belirtilmeden eklenen yeni bir işlem de reddedilir ve ret yanıtı var olmayan bir adresinkiyle aynıdır.
+- [x] AC-8 — Sayfa dört durumda da "Accessibility" maddelerinin tamamını karşılar ve 360 px genişlikte yatay kaydırma gerektirmez.
+- [x] AC-9 — `./scripts/check` aynı commit için geliştiricinin Windows makinesinde ve CI'da `CHECK GREEN (full, …)` yazar; çalışan adımlar Requirement 5'teki denetimlerin tamamını kapsar.
+- [x] AC-10 — Şunların her biri tek başına `./scripts/check`'i kırmızı yapar: backend derleme hatası, başarısız API testi, web tip hatası, başarısız web testi, web derleme hatası, denetlenen dört yasak bağımlılıktan herhangi birinin ihlali, PostgreSQL'in bulunmaması.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 0 (onaydan sonra içerik değişmedi) |
+| Fix rounds | 2 |
+| Review findings: real / noise / deferred | 2 / 1 / 1 (REVIEW 1/0/1, VERIFY 1/1/0) |
+| Regressions introduced | 0 `main`'de; dalda 1 kez CI selftest kırmızı oldu, REVIEW'dan önce düzeltildi (plan A-2) |
+| Bugs escaped to production | 0 (canlı ortam yok) |
