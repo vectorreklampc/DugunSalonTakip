@@ -19,3 +19,10 @@ Thumbs.db
 extensions/vscode/node_modules/
 extensions/vscode/out/
 extensions/vscode/*.vsix
+
+# Backend and web build output
+bin/
+obj/
+TestResults/
+src/web/node_modules/
+src/web/dist/

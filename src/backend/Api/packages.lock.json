@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "DugunSalonTakip.Application": {
+        "type": "Project",
+        "dependencies": {
+          "DugunSalonTakip.Domain": "[1.0.0, )"
+        }
+      },
+      "DugunSalonTakip.Domain": {
+        "type": "Project"
+      },
+      "DugunSalonTakip.Infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "DugunSalonTakip.Application": "[1.0.0, )",
+          "Npgsql": "[10.0.4, )"
+        }
+      },
+      "Npgsql": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.4, )",
+        "resolved": "10.0.4",
+        "contentHash": "m2VCpcU9MKD8lLxTn+YaNIRWd+Gz3y/9wIaM+2ifDF24xZ2Kvvjx4CDB2BIgobr1Gj6a/gsdmfz1sQ+kmd7liw=="
+      }
+    }
+  }
+}

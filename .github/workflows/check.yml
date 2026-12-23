@@ -24,8 +24,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # The bootstrap workflow may add toolchain setup steps here (e.g. setup-java, setup-node)
-      # to match the commands it writes into scripts/check.conf.
+      # The toolchain scripts/check.conf requires; Docker is already on the runner.
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x   # global.json picks the SDK among the installed ones
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install web packages
+        run: npm ci --prefix src/web
       # --fast is for the inner loop only; CI always runs the full contract (docs/testing.md).
       - name: Verification contract (skipped while scripts/check.conf does not exist — pre-bootstrap)
         run: ./scripts/ci check
