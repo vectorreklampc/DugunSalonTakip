@@ -6,28 +6,38 @@ const SOURCE = resolve('src');
 const DATABASE_DRIVERS =
   /^(pg|pg-.+|postgres|postgres-.+|@neondatabase\/.+|@prisma\/.+|prisma|drizzle-orm|typeorm|sequelize|knex|kysely|mysql2?|mssql|tedious|sqlite3|better-sqlite3|mongodb|mongoose|redis|ioredis)$/;
 
-const files = readdirSync(SOURCE, { recursive: true, encoding: 'utf8' })
-  .map((name) => resolve(SOURCE, name))
-  .filter((path) => /\.(ts|tsx|css)$/.test(path))
+/** The kinds of file this test can read. A new kind is added here together with the way it names other files. */
+const KNOWN_FILE = /\.(ts|tsx|css)$/;
+
+const files = readdirSync(SOURCE, { recursive: true, withFileTypes: true })
+  .filter((entry) => !entry.isDirectory())
+  .map((entry) => resolve(entry.parentPath, entry.name))
   .map((path) => ({ path, name: relative(SOURCE, path).replaceAll('\\', '/'), text: readFileSync(path, 'utf8') }));
 
-/** Every module or file a source file names: import, export … from, import(), require(), glob, @import, url(). */
-const references = (text: string) =>
-  [
+/**
+ * Every module or file a source file names: import, export … from, import(), require(), glob, @import, url(),
+ * with or without a comment before the name; and every text that starts with ./ or ../, wherever it stands.
+ */
+const references = (name: string, text: string) => [
+  ...[
     ...text.matchAll(
-      /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|\.glob(?:<[^(]*>)?\(\s*|@import\s+|\burl\(\s*)(['"`])(.+?)\1/g,
+      /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|\.glob(?:<[^(]*>)?\(\s*|@import\s+|\burl\(\s*)(?:(?:\/\*[\s\S]*?\*\/|\/\/.*)\s*)*(['"`])(.+?)\1/g,
     ),
-  ].map((match) => match[2]!);
+    ...text.matchAll(/(['"`])(\.{1,2}\/.*?)\1/g),
+  ].map((match) => match[2]!),
+  ...(name.endsWith('.css') ? [...text.matchAll(/\burl\(\s*([^'"\s)]+)/g)].map((match) => match[1]!) : []),
+];
 
 // The fourth forbidden dependency of docs/architecture.md.
 test('web client uses only the api contract', () => {
   const { dependencies } = JSON.parse(readFileSync('package.json', 'utf8')) as { dependencies: Record<string, string> };
   const packages = Object.keys(dependencies);
   expect(files.map((file) => file.name)).toContain('api/systemStatus.ts');
+  expect(files.map((file) => file.name).filter((name) => !KNOWN_FILE.test(name))).toEqual([]);
   expect(packages.filter((name) => DATABASE_DRIVERS.test(name))).toEqual([]);
 
   for (const { path, name, text } of files) {
-    for (const reference of references(text)) {
+    for (const reference of references(name, text)) {
       const inside = reference.startsWith('.')
         ? !relative(SOURCE, resolve(dirname(path), reference)).startsWith('..')
         : packages.some((known) => reference === known || reference.startsWith(`${known}/`));
