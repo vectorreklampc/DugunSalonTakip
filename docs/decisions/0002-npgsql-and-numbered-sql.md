@@ -18,7 +18,7 @@ Infrastructure, PostgreSQL'e Npgsql ve elle yazılmış SQL ile erişir. Şema, 
 
 ## Alternatives considered
 - **EF Core ve migration'ları:** Eşlemeyi ve şema farkını üretir, ama yeni paketler getirir; buradaki kilitli komutlar yine elle SQL olurdu. Tablolar düz kaldığından sonradan eklenebilir.
-- **Dapper:** Yalnız satır eşlemesini kısaltır; bugünkü birkaç sorgu için yeni bir paket gerektirmez.
+- **Dapper:** Yalnız satır eşlemesini kısaltır; bugünkü birkaç sorgu, yeni bir paketi haklı çıkarmaz.
 - **Ayrı migration aracı (Flyway, DbUp):** Olgundur, ama numaralı dosyaları sırayla uygulamak için ek bir bağımlılık veya çalışma ortamı ister.
 
 ## Revisit triggers
