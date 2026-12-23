@@ -17,6 +17,7 @@ main {
   max-width: 40rem;
   margin: 0 auto;
   padding: 2rem 1rem;
+  overflow-wrap: anywhere;
 }
 
 button {
@@ -28,6 +29,46 @@ button {
   background: var(--button-background);
   font: inherit;
   cursor: pointer;
+}
+
+button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.field {
+  margin-bottom: 1.25rem;
+}
+
+.field p {
+  margin: 0.25rem 0 0;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--text);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+.error {
+  font-weight: 700;
+}
+
+/* Together with the weight, so that colour is never the only sign. The empty text keeps it from being read out. */
+.error::before {
+  content: '⚠ ' / '';
+}
+
+.sign-out {
+  margin-top: 2rem;
 }
 
 :focus-visible {
